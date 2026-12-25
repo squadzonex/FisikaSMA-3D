@@ -1,0 +1,6 @@
+{
+  "name": "FisikaSMA 3D Pro",
+  "description": "Laboratorium Virtual Kurikulum SMA Lengkap (Kelas X - XII) dengan 18 simulasi fisika 3D interaktif Three.js.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

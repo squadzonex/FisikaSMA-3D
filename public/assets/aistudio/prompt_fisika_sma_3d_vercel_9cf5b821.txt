@@ -1,0 +1,109 @@
+Buatkan aplikasi web edukasi lengkap bernama "FisikaSMA 3D Pro: Laboratorium Virtual Kurikulum SMA Lengkap (Kelas X - XII)" menggunakan Three.js yang sudah terstruktur modular dan SIAP DEPLOY KE VERCEL (Vercel-Ready) tanpa error build.
+
+=== 0. STRUKTUR PROYEK & KONFIGURASI VERCEL ===
+- Susun proyek menggunakan struktur Vite + Vanilla JS / ES Modules (`index.html` di root, `package.json`, `vercel.json`, dan folder `src/` yang sangat modular) agar dapat langsung di-push ke GitHub dan di-deploy otomatis oleh Vercel (`npm run build` -> `dist`).
+- Deklarasikan `three` dan `lucide` di `package.json` menggunakan versi stabil terbaru dan import secara standar (`import * as THREE from 'three';` dan `import { OrbitControls } from 'three/addons/controls/OrbitControls.js';`).
+
+ATURAN WAJIB KUALITAS KODE:
+Jangan gunakan placeholder atau komentar "TODO". Implementasikan seluruh 18 modul simulasi fisika SMA berikut secara penuh, akurat secara matematis, dan interaktif menggunakan geometri prosedural Three.js.
+
+=== 1. CORE ENGINE & OPTIMASI PERFORMA (AMAN UNTUK RAM 6GB) ===
+- Gunakan satu `THREE.WebGLRenderer` dengan `pixelRatio` dibatasi maksimal 2, `shadowMap` aktif, dan `OrbitControls` (mendukung touch zoom, rotate, & pan untuk layar HP/tablet).
+- Buat kelas `PhysicsLabManager` di `src/core/PhysicsLabManager.js`. Setiap kali modul diganti, wajib bersihkan seluruh objek dari scene sebelumnya (traverse scene dan panggil `.dispose()` pada semua geometry, material, dan texture) agar bebas kebocoran memori.
+- Buat utilitas bersama di `src/utils/PhysicsHelpers.js` untuk: pencahayaan PBR laboratorium, lantai grid koordinat prosedural, pembuatan panah vektor 3D (`createVectorArrow`), dan garis jejak lintasan (`createTrailLine`).
+
+=== 2. SELURUH KURIKULUM FISIKA SMA LENGKAP (18 MODUL SIMULASI 3D DI `src/modules/`) ===
+Buat menu navigasi sidebar (collapsible) yang dikelompokkan rapi berdasarkan tingkatan kelas SMA (Kelas X, XI, XII):
+
+[KELAS X: KINEMATIKA, DINAMIKA, ENERGI & GRAVITASI]
+1. Gerak Parabola & Hambatan Udara (`src/modules/01_ProjectileModule.js`)
+   - Visual 3D: Peluncur proyektil, bola logam dengan jejak lintasan menyala, serta panah vektor kecepatan (vx, vy).
+   - Fisika: Kinematika dengan hambatan udara dan pantulan lantai (koefisien restitusi).
+   - Kontrol UI: Sudut elevasi (0–90°), Kecepatan awal (m/s), Gravitasi (m/s²), Hambatan udara, Tombol Tembak & Reset.
+
+2. Gerak Melingkar & Gaya Sentripetal (`src/modules/02_CircularMotionModule.js`)
+   - Visual 3D: Meja putar / tali pemutar beban yang berputar horizontal dan vertikal dengan panah vektor kecepatan tangensial (v), percepatan sentripetal (as), dan tegangan tali.
+   - Fisika: Kecepatan sudut ω = v/R dan gaya sentripetal Fs = mω²R.
+   - Kontrol UI: Jari-jari lintasan R (m), Kecepatan sudut ω (rad/s), Massa beban (kg).
+
+3. Hukum Newton: Bidang Miring & Katrol (`src/modules/03_NewtonLawsModule.js`)
+   - Visual 3D: Bidang miring dengan kemiringan real-time, balok bermassa terhubung tali melalui katrol dengan beban gantung, dilengkapi panah vektor Gaya Berat (W), Gaya Normal (N), Tegangan Tali (T), dan Gaya Gesek (f).
+   - Fisika: Percepatan sistem katrol & bidang miring dengan gesekan statis vs kinetis.
+   - Kontrol UI: Sudut kemiringan (0–60°), Massa balok 1 & 2 (kg), Koefisien gesek (μ).
+
+4. Usaha & Kekekalan Energi Mekanik (Roller Coaster 3D) (`src/modules/04_WorkEnergyModule.js`)
+   - Visual 3D: Lintasan rel melengkung 3D (TubeGeometry dari CatmullRomCurve3) berbentuk bukit dan lembah tempat kereta/bola meluncur tanpa gesekan atau dengan gesekan.
+   - Fisika: Kekekalan Energi Mekanik Em = Ep + Ek = mgh + 1/2 mv² dengan indikator bar visual 3D atau telemetri konversi Ep <-> Ek secara real-time.
+   - Kontrol UI: Ketinggian awal (m), Massa benda (kg), Koefisien gesek lintasan.
+
+5. Momentum, Impuls & Tumbukan 3D (`src/modules/05_CollisionModule.js`)
+   - Visual 3D: Lintasan rel datar 3D dengan dua bola bermassa berbeda yang bertumbukan frontal, dilengkapi panah vektor momentum masing-masing bola.
+   - Fisika: Kekekalan momentum m1v1 + m2v2 = m1v1' + m2v2' dan koefisien restitusi (e = 0 hingga 1).
+   - Kontrol UI: Massa bola 1 & 2 (kg), Kecepatan awal bola 1 & 2 (m/s), Koefisien restitusi (e).
+
+6. Hukum Gravitasi Newton & Orbit Planet (`src/modules/06_GravityOrbitModule.js`)
+   - Visual 3D: Bintang pusat bercahaya dan planet pengorbit dengan garis lintasan elips serta panah vektor gaya gravitasi dan kecepatan tangensial.
+   - Fisika: Gaya gravitasi F = G(m1*m2)/r² dan Hukum Kepler.
+   - Kontrol UI: Massa bintang pusat, Jarak orbit awal, Kecepatan tangensial awal.
+
+[KELAS XI: BENDA TEGAR, FLUIDA, KALOR, GAS & GELOMBANG]
+7. Dinamika Rotasi & Momen Inersia (`src/modules/07_RollingMotionModule.js`)
+   - Visual 3D: Bidang miring lebar tempat 3 benda berlomba menggelinding bersamaan: Bola Pejal (I = 2/5 mR²), Silinder Pejal (I = 1/2 mR²), dan Cincin Tipis (I = mR²).
+   - Fisika: Percepatan translasi benda menggelinding a = (g sin θ) / (1 + I/(mR²)).
+   - Kontrol UI: Sudut bidang miring (5–45°), Massa benda (kg), Tombol Mulai Balapan & Reset.
+
+8. Kesetimbangan Benda Tegar & Torsi (`src/modules/08_EquilibriumTorqueModule.js`)
+   - Visual 3D: Batang jungkat-jungkit 3D di atas titik tumpu dengan beberapa beban yang dapat digeser posisinya dan panah vektor torsi (τ = r × F).
+   - Fisika: Syarat kesetimbangan rotasi Στ = 0 (batang otomatis miring/terguling jika torsi tidak seimbang).
+   - Kontrol UI: Massa beban kiri & kanan (kg), Jarak lengan beban kiri & kanan (m).
+
+9. Fluida Statis & Dinamis: Archimedes & Venturi (`src/modules/09_FluidMechanicsModule.js`)
+   - Visual 3D: Tangki kaca berisi air transparan untuk menguji gaya apung kubus (FA = ρf * g * Vcelup), serta mode pipa Venturi dengan partikel aliran fluida yang mempercepat lajunya di bagian pipa menyempit (Asas Bernoulli).
+   - Kontrol UI: Mode (Archimedes / Pipa Venturi), Massa jenis benda (kg/m³), Massa jenis fluida (kg/m³).
+
+10. Suhu, Kalor & Pemuaian Termal 3D (`src/modules/10_ThermalExpansionModule.js`)
+    - Visual 3D: Batang logam 3D di atas pembakar bunsen yang memanjang dan berubah warna (membara merah-oranye) saat dipanaskan, disertai visualisasi getaran atomik internal dan perpindahan kalor konduksi.
+    - Fisika: Pemuaian panjang ΔL = L0 * α * ΔT dan kalor Q = m * c * ΔT.
+    - Kontrol UI: Jenis logam (Aluminium, Tembaga, Baja), Suhu target (°C), Panjang awal L0 (m).
+
+11. Teori Kinetik Gas Ideal 3D (`src/modules/11_IdealGasModule.js`)
+    - Visual 3D: Wadah kubus kaca dengan tutup piston bergerak yang berisi 120 partikel bola gas 3D menggunakan `THREE.InstancedMesh`.
+    - Fisika: Tumbukan elastis partikel dengan dinding wadah; kecepatan rata-rata partikel sebanding dengan √T dan tekanan P = nRT/V.
+    - Kontrol UI: Suhu mutlak T (Kelvin), Volume wadah / Posisi piston, Jumlah partikel.
+
+12. Getaran Harmonik Sederhana: Bandul & Pegas (`src/modules/12_HarmonicMotionModule.js`)
+    - Visual 3D: Tiang penyangga dengan bandul matematis dan sistem massa-pegas heliks 3D (TubeGeometry spiral dinamis yang meregang dan memampat).
+    - Fisika: Osilasi harmonik teredam untuk bandul (T = 2π√(L/g)) dan pegas (T = 2π√(m/k)).
+    - Kontrol UI: Panjang tali L (m), Konstanta pegas k (N/m), Massa beban (kg), Redaman.
+
+13. Gelombang Mekanik, Interferensi & Efek Doppler 3D (`src/modules/13_WaveDopplerModule.js`)
+    - Visual 3D: Dua mode: (a) Permukaan air beresolusi tinggi dengan interferensi dua sumber getar y = A sin(kr1 - ωt) + A sin(kr2 - ωt), dan (b) Sumber gelombang bergerak yang memancarkan cincin muka gelombang 3D yang merapat di depan dan meregang di belakang (Efek Doppler).
+    - Kontrol UI: Mode (Interferensi / Efek Doppler), Frekuensi (Hz), Kecepatan sumber gerak.
+
+14. Optika Geometri: Pembiasan Prisma & Cermin/Lensa (`src/modules/14_OpticsModule.js`)
+    - Visual 3D: Sumber sinar laser, prisma segitiga kaca transparan, dan berkas sinar 3D yang dibiaskan serta terurai menjadi spektrum warna dispersi (Hukum Snellius n1 sin θ1 = n2 sin θ2), serta visualisasi pembiasan pada lensa cembung 3D.
+    - Kontrol UI: Sudut datang sinar (0–80°), Indeks bias medium (1.0 – 2.4).
+
+[KELAS XII: LISTRIK, MAGNET, INDUKSI & FISIKA MODERN]
+15. Listrik Statis & Medan Listrik 3D (`src/modules/15_ElectrostaticsModule.js`)
+    - Visual 3D: Muatan titik 3D (+ dan -) yang dapat diatur besarnya, dikelilingi matriks panah vektor medan listrik 3D (E = k*q/r²) serta visualisasi keping sejajar kapasitor 3D.
+    - Kontrol UI: Muatan 1 & 2 (-5 s.d. +5 μC), Jarak antar muatan (m).
+
+16. Rangkaian Listrik Dinamis & Aliran Elektron 3D (`src/modules/16_ElectricCircuitModule.js`)
+    - Visual 3D: Model rangkaian listrik tertutup 3D (baterai, kabel transparan berisi partikel muatan elektron yang mengalir, resistor, dan lampu pijar yang tingkat terangnya berubah sesuai daya listrik P = V * I).
+    - Fisika: Hukum Ohm (I = V/R) untuk rangkaian seri dan paralel.
+    - Kontrol UI: Tegangan baterai V (Volt), Hambatan resistor R (Ω), Jenis rangkaian (Seri / Paralel).
+
+17. Medan Magnet, Gaya Lorentz & Induksi Faraday (`src/modules/17_MagnetismInductionModule.js`)
+    - Visual 3D: Dua mode: (a) Lintasan heliks 3D partikel bermuatan dalam medan magnet homogen (F = q(v × B)), dan (b) Batang magnet 3D yang bergerak keluar-masuk kumparan kawat tembaga dan menyalakan lampu induksi (Hukum Faraday ε = -N ΔΦ/Δt).
+    - Kontrol UI: Mode (Gaya Lorentz / Induksi Faraday), Kuat medan magnet B (Tesla), Kecepatan gerak / Jumlah lilitan N.
+
+18. Fisika Modern: Efek Fotolistrik, Atom Bohr & Peluruhan Inti (`src/modules/18_ModernPhysicsModule.js`)
+    - Visual 3D: Dua mode: (a) Model atom Bohr 3D dengan foton cahaya yang mengeksitasi/melepaskan elektron (Ek = hf - W0), dan (b) Kumpulan 100 inti atom radioaktif 3D yang meluruh secara acak memancarkan partikel alfa/beta seiring berjalannya waktu paruh (N = N0 (1/2)^(t/T1/2)).
+    - Kontrol UI: Mode (Fotolistrik / Radioaktivitas), Panjang gelombang foton λ (nm) / Waktu paruh T1/2 (detik).
+
+=== 3. ANTARMUKA PENGGUNA (UI GLASSMORPHISM & EDUKASI) ===
+- Desain modern bertema Dark Mode Sains (latar gelap, panel kaca semi-transparan dengan `backdrop-filter: blur(12px)`).
+- Header atas: Judul aplikasi, tombol buka/tutup menu kurikulum (Kelas X, XI, XII), dan kontrol waktu global (Play/Pause, Slow Motion 0.25x, Reset Simulasi).
+- Panel Kontrol Parameter (kanan/bawah responsif): Slider interaktif khusus modul aktif beserta satuan fisika yang jelas.
+- Panel Teori, Rumus & Telemetri (dapat dilipat/expand): Menampilkan ringkasan konsep fisika SMA, rumus utama (ditulis rapi dengan simbol Unicode/HTML), dan hasil perhitungan langsung (Energi, Gaya, Arus, Periode, dll.).
